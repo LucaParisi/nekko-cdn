@@ -3,6 +3,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 const {jwtVerify} = require("./security/jwt.security");
+const {sendPayslip} = require('./security/payslip.link');
 const cors = require('cors');
 const {resolve} = require("node:path");
 
@@ -10,6 +11,8 @@ require('dotenv').config({ path: resolve(__dirname, '.env') });
 
 const app = express();
 
+// the token of a payslip link is a secret
+logger.token('url', (req) => req.originalUrl.replace(/(\/payslips\/).+/, '$1***'));
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -25,6 +28,8 @@ app.use('/images', jwtVerify, express.static(process.env.IMAGES_FOLDER_PATH,{
   dotfiles: 'deny',    // Block hidden files (e.g., .env, .htaccess)
   maxAge: '1d'         // Browser cache for 1 day
 }));
+
+app.get('/payslips/:token', sendPayslip);
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
